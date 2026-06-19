@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign Document — SignFlow</title>
+<link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+<nav class="navbar">
+  <div class="navbar-brand">
+    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="40" height="40" rx="8" fill="#1a56db"/>
+      <path d="M10 28L16 14L22 22L26 18L30 28H10Z" fill="white" opacity="0.9"/>
+      <circle cx="28" cy="14" r="3" fill="white"/>
+    </svg>
+    SignFlow
+  </div>
+</nav>
+
+<div id="main-content">
+  <div class="sign-page-layout">
+    <!-- Sidebar -->
+    <div class="sign-sidebar">
+      <div id="sidebar-info">
+        <p class="text-muted text-sm">Loading...</p>
+      </div>
+      <div id="sidebar-actions" class="hidden">
+        <button class="btn btn-primary w-full btn-lg" onclick="submitSignature()">
+          ✓ Submit Signature
+        </button>
+        <button class="btn btn-secondary w-full mt-2" onclick="declineDocument()" style="color:var(--danger)">
+          Decline to Sign
+        </button>
+      </div>
+    </div>
+    <!-- PDF Viewer -->
+    <div class="sign-viewer" id="sign-viewer">
+      <div id="pdf-pages-container"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Thank you screen (hidden) -->
+<div id="thank-you-screen" class="hidden" style="min-height:calc(100vh - 60px);display:flex;align-items:center;justify-content:center">
+  <div class="thank-you">
+    <div class="checkmark">✓</div>
+    <h2>Document Signed!</h2>
+    <p>Thank you for signing. The envelope owner has been notified.</p>
+  </div>
+</div>
+
+<!-- Signature Modal -->
+<div id="sig-modal" class="modal-backdrop hidden">
+  <div class="modal">
+    <h3 id="sig-modal-title">Draw Signature</h3>
+    <canvas id="sig-canvas" class="sig-canvas" width="460" height="180"></canvas>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="clearCanvas()">Clear</button>
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="acceptSignature()">Accept</button>
+    </div>
+  </div>
+</div>
+
+<!-- Error/status screen -->
+<div id="status-screen" class="hidden" style="min-height:calc(100vh - 60px);display:flex;align-items:center;justify-content:center">
+  <div style="text-align:center;padding:60px 24px">
+    <div style="font-size:3rem;margin-bottom:16px">📄</div>
+    <h2 id="status-title" style="font-size:1.5rem;margin-bottom:8px"></h2>
+    <p id="status-msg" class="text-muted"></p>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
+<script src="/static/js/api.js"></script>
+<script src="/static/js/sign.js"></script>
+</body>
+</html>

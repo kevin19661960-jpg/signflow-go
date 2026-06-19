@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Envelope — SignFlow</title>
+<link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+<nav class="navbar">
+  <div class="navbar-brand">
+    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="40" height="40" rx="8" fill="#1a56db"/>
+      <path d="M10 28L16 14L22 22L26 18L30 28H10Z" fill="white" opacity="0.9"/>
+      <circle cx="28" cy="14" r="3" fill="white"/>
+    </svg>
+    SignFlow
+  </div>
+  <div class="navbar-right">
+    <span class="navbar-user" id="user-name"></span>
+    <a href="/dashboard" class="btn btn-secondary btn-sm">← Dashboard</a>
+  </div>
+</nav>
+
+<div class="container page-content">
+  <div id="alert-msg" class="alert hidden"></div>
+  <div id="content">
+    <p class="text-muted">Loading...</p>
+  </div>
+</div>
+
+<script src="/static/js/api.js"></script>
+<script src="/static/js/envelope.js"></script>
+</body>
+</html>

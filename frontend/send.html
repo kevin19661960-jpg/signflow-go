@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>New Envelope — SignFlow</title>
+<link rel="stylesheet" href="/static/css/app.css">
+<style>
+.step-content { display: none; }
+.step-content.active { display: block; }
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="navbar-brand">
+    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="40" height="40" rx="8" fill="#1a56db"/>
+      <path d="M10 28L16 14L22 22L26 18L30 28H10Z" fill="white" opacity="0.9"/>
+      <circle cx="28" cy="14" r="3" fill="white"/>
+    </svg>
+    SignFlow
+  </div>
+  <div class="navbar-right">
+    <a href="/dashboard" class="btn btn-secondary btn-sm">← Dashboard</a>
+  </div>
+</nav>
+
+<div class="container page-content">
+  <h1 style="font-size:1.5rem;font-weight:700;margin-bottom:24px">New Envelope</h1>
+
+  <!-- Step indicator -->
+  <div class="wizard-steps mb-6">
+    <div class="step active" id="step-ind-1">
+      <div class="step-num">1</div>
+      <span>Upload Document</span>
+    </div>
+    <div class="step-connector" id="conn-1"></div>
+    <div class="step" id="step-ind-2">
+      <div class="step-num">2</div>
+      <span>Add Recipients</span>
+    </div>
+    <div class="step-connector" id="conn-2"></div>
+    <div class="step" id="step-ind-3">
+      <div class="step-num">3</div>
+      <span>Place Fields</span>
+    </div>
+  </div>
+
+  <div id="alert-msg" class="alert hidden"></div>
+
+  <!-- Step 1: Upload -->
+  <div class="step-content active" id="step-1">
+    <div class="card" style="max-width:600px">
+      <div class="card-header"><h2>Upload Document</h2></div>
+      <div class="card-body">
+        <div class="form-group">
+          <label class="form-label">Title *</label>
+          <input type="text" class="form-control" id="env-title" placeholder="e.g. Service Agreement">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Message (optional)</label>
+          <textarea class="form-control" id="env-message" placeholder="Please review and sign this document."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">PDF Document *</label>
+          <input type="file" class="form-control" id="env-file" accept=".pdf">
+        </div>
+        <button class="btn btn-primary" onclick="uploadStep()">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 2: Recipients -->
+  <div class="step-content" id="step-2">
+    <div class="card" style="max-width:600px">
+      <div class="card-header"><h2>Add Recipients</h2></div>
+      <div class="card-body">
+        <div id="recipients-list" style="margin-bottom:16px"></div>
+        <div style="border:1px solid var(--gray-200);border-radius:var(--radius);padding:16px;background:var(--gray-50)">
+          <p class="section-title">Add Recipient</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end">
+            <div class="form-group" style="margin:0">
+              <label class="form-label">Name *</label>
+              <input type="text" class="form-control" id="rec-name" placeholder="Jane Smith">
+            </div>
+            <div class="form-group" style="margin:0">
+              <label class="form-label">Email *</label>
+              <input type="email" class="form-control" id="rec-email" placeholder="jane@example.com">
+            </div>
+            <div class="form-group" style="margin:0">
+              <label class="form-label">Order</label>
+              <input type="number" class="form-control" id="rec-order" value="1" min="1" style="width:70px">
+            </div>
+          </div>
+          <button class="btn btn-secondary mt-3" onclick="addRecipient()">+ Add Recipient</button>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:16px">
+          <button class="btn btn-secondary" onclick="gotoStep(1)">← Back</button>
+          <button class="btn btn-primary" onclick="recipientsStep()">Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 3: Place Fields -->
+  <div class="step-content" id="step-3">
+    <div style="margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+      <div>
+        <p class="section-title">Select a recipient, then a field type, then click on the PDF to place it</p>
+        <div id="recipient-chips" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+      </div>
+      <button class="btn btn-primary" onclick="sendEnvelope()">Send Envelope ✉</button>
+    </div>
+    <div class="placement-layout">
+      <div class="field-toolbar">
+        <p class="section-title">Field Types</p>
+        <button class="field-type-btn" id="ft-signature" onclick="selectFieldType('signature')">
+          ✍ Signature
+        </button>
+        <button class="field-type-btn" id="ft-initials" onclick="selectFieldType('initials')">
+          ✒ Initials
+        </button>
+        <button class="field-type-btn" id="ft-date" onclick="selectFieldType('date')">
+          📅 Date
+        </button>
+        <button class="field-type-btn" id="ft-text" onclick="selectFieldType('text')">
+          T Text
+        </button>
+        <hr style="border:none;border-top:1px solid var(--gray-200);margin:4px 0">
+        <p class="section-title" style="margin-top:4px">Placed Fields</p>
+        <div id="placed-fields-list" style="font-size:0.8rem;color:var(--gray-500)">None yet</div>
+      </div>
+      <div class="pdf-viewport" id="pdf-viewport">
+        <div id="pdf-pages-container"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
+<script src="/static/js/api.js"></script>
+<script src="/static/js/send.js"></script>
+</body>
+</html>

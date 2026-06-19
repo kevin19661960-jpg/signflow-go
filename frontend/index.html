@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DocuSign Clone — Sign In</title>
+<link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:48px;height:48px;margin:0 auto 8px;display:block">
+        <rect width="40" height="40" rx="8" fill="#1a56db"/>
+        <path d="M10 28L16 14L22 22L26 18L30 28H10Z" fill="white" opacity="0.9"/>
+        <circle cx="28" cy="14" r="3" fill="white"/>
+      </svg>
+      <h1>SignFlow</h1>
+      <p>Electronic signature platform</p>
+    </div>
+
+    <div class="auth-tabs">
+      <div class="auth-tab active" id="tab-login" onclick="switchTab('login')">Sign In</div>
+      <div class="auth-tab" id="tab-register" onclick="switchTab('register')">Create Account</div>
+    </div>
+
+    <div id="alert-msg" class="alert hidden"></div>
+
+    <!-- Login Form -->
+    <form id="login-form" onsubmit="doLogin(event)">
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-control" id="login-email" placeholder="you@example.com" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" class="form-control" id="login-password" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn btn-primary w-full btn-lg" style="margin-top:8px">Sign In</button>
+    </form>
+
+    <!-- Register Form -->
+    <form id="register-form" class="hidden" onsubmit="doRegister(event)">
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input type="text" class="form-control" id="reg-name" placeholder="Jane Smith" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-control" id="reg-email" placeholder="you@example.com" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" class="form-control" id="reg-password" placeholder="Min 6 characters" required minlength="6">
+      </div>
+      <button type="submit" class="btn btn-primary w-full btn-lg" style="margin-top:8px">Create Account</button>
+    </form>
+  </div>
+</div>
+<script src="/static/js/api.js"></script>
+<script>
+  // redirect if already logged in
+  if (API.token()) window.location.href = '/dashboard';
+
+  function switchTab(tab) {
+    document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+    document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+    document.getElementById('login-form').classList.toggle('hidden', tab !== 'login');
+    document.getElementById('register-form').classList.toggle('hidden', tab !== 'register');
+    hideAlert('alert-msg');
+  }
+
+  async function doLogin(e) {
+    e.preventDefault();
+    hideAlert('alert-msg');
+    const email = document.getElementById('login-email').value;
+    const password = document.getElementById('login-password').value;
+    const res = await API.post('/api/auth/login', { email, password });
+    if (res.error) { showError('alert-msg', res.error); return; }
+    localStorage.setItem('token', res.token);
+    localStorage.setItem('userName', res.name);
+    localStorage.setItem('userEmail', res.email);
+    window.location.href = '/dashboard';
+  }
+
+  async function doRegister(e) {
+    e.preventDefault();
+    hideAlert('alert-msg');
+    const name = document.getElementById('reg-name').value;
+    const email = document.getElementById('reg-email').value;
+    const password = document.getElementById('reg-password').value;
+    const res = await API.post('/api/auth/register', { name, email, password });
+    if (res.error) { showError('alert-msg', res.error); return; }
+    localStorage.setItem('token', res.token);
+    localStorage.setItem('userName', res.name);
+    localStorage.setItem('userEmail', res.email);
+    window.location.href = '/dashboard';
+  }
+</script>
+</body>
+</html>
